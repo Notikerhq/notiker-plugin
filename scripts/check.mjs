@@ -15,6 +15,9 @@ if (tag) assert.equal(tag, 'v' + openai.version, `tag ${tag} does not match vers
 assert.equal(mcp.$schema, 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', 'mcp.json needs its $schema');
 assert.equal(mcp.mcpServers.notiker.url, claudeMcp.mcpServers.notiker.url, 'mcp.json and .mcp.json point at different servers');
 
+// The Claude directory refuses to scan a repo with export-ignore or export-subst rules.
+assert.ok(!existsSync('.gitattributes'), 'remove .gitattributes: the Claude directory refuses export rules');
+
 const ext = openai.extensions['com.openai'];
 for (const file of [ext.onboardingSkill, ext.interface.logo, ext.interface.composerIcon])
   assert.ok(existsSync(file), `missing ${file}`);
