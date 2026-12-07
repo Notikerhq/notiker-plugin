@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -13,6 +14,59 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/check.mjs
+      - name: Checks the OpenAI portal and the Claude directory make on upload
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          node --input-type=module <<'EOF'
+          import {readFileSync, existsSync} from 'node:fs';
+          import {execSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+
+          const json = path => JSON.parse(readFileSync(path, 'utf8'));
+          const openai = json('plugin.json'), claude = json('.claude-plugin/plugin.json');
+          const mcp = json('mcp.json'), claudeMcp = json('.mcp.json');
+
+          assert.equal(openai.version, claude.version, 'plugin.json and .claude-plugin/plugin.json versions differ');
+          const tag = process.env.TAG;
+          if (tag) assert.equal(tag, 'v' + openai.version, `tag ${tag} does not match version ${openai.version}`);
+
+          // Without $schema the OpenAI portal treats the upload as skills-only, and MCP cannot be added to that listing later.
+          assert.equal(mcp.$schema, 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', 'mcp.json needs its $schema');
+          assert.equal(mcp.mcpServers.notiker.url, claudeMcp.mcpServers.notiker.url, 'mcp.json and .mcp.json point at different servers');
+
+          // The Claude directory takes only these file types from an organization that isn't Verified (no scripts,
+          // so these checks live in this workflow), and refuses a repo with export rules in .gitattributes.
+          const refused = execSync('git ls-files', {encoding: 'utf8'}).trim().split('\n')
+            .filter(file => !/\.(md|json|ya?ml|txt|png|jpe?g|gif|webp|ico|svg)$|^LICENSE$/i.test(file));
+          assert.deepEqual(refused, [], 'file types the Claude directory refuses');
+
+          const ext = openai.extensions['com.openai'];
+          for (const file of [ext.onboardingSkill, ext.interface.logo, ext.interface.composerIcon])
+            assert.ok(existsSync(file), `missing ${file}`);
+          assert.match(ext.onboardingSkill, /SKILL\.md$/, 'onboardingSkill must name a SKILL.md');
+
+          const tools = new Set(['tree', 'find', 'get', 'create', 'update', 'comment', 'save_html']); // server/src MCP tools
+          const {positive, negative} = ext.review.test_cases;
+          assert.ok(positive.length >= 5 && negative.length >= 3, 'OpenAI review needs 5 positive and 3 negative test cases');
+          for (const c of positive) {
+            assert.ok(c.prompt && c.expected_behavior, `incomplete test case: ${c.description}`);
+            for (const t of c.tools_triggered.split(/,\s*/)) assert.ok(tools.has(t), `unknown tool ${t} in "${c.description}"`);
+          }
+          console.log(`ok: notiker ${openai.version}`);
+          EOF
       - name: Claude plugin directory checks
         run: npx -y @anthropic-ai/claude-code@2.1.330 plugin validate .
+  release:
+    if: github.ref_type == 'tag'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # The ZIP is what the OpenAI portal takes under Plugins → Notiker → Upload new version.
+      - run: git archive --format=zip -o "notiker-plugin-$GITHUB_REF_NAME.zip" HEAD -- . ':!.github'
+      - run: gh release create "$GITHUB_REF_NAME" "notiker-plugin-$GITHUB_REF_NAME.zip" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
