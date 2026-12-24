@@ -75,6 +75,12 @@ jobs:
               authorizationUrl: "https://notiker.com/app/oauth",
               tokenUrl: "https://api.notiker.com/oauth/token",
               registrationUrl: "https://api.notiker.com/oauth/register",
+              // Anything left out here is removed from the live settings.
+              defaultScopes: ["notes:read", "notes:write"],
+              scopesSupported: ["notes:read", "notes:write"],
+              resource: url,
+              tokenEndpointAuthMethodsSupported: ["none"],
+              authorizationServerBase: "https://api.notiker.com",
               client: {mode: "dcr"},
             };
             const notiker = {type: "streamable-http", url, extensions: {"com.openai": {auth}}};
