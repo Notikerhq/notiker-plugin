@@ -69,7 +69,20 @@ jobs:
           # Without $schema the OpenAI portal treats the upload as skills-only, and MCP cannot be added to that listing later.
           node -e '
             const url = require("./.mcp.json").mcpServers.notiker.url;
-            const auth = {type: "oauth", client: {mode: "dcr"}};
+            // The portal refuses an upload whose OAuth server does not name its URLs.
+            const auth = {
+              type: "oauth",
+              authorizationUrl: "https://notiker.com/app/oauth",
+              tokenUrl: "https://api.notiker.com/oauth/token",
+              registrationUrl: "https://api.notiker.com/oauth/register",
+              // Anything left out here is removed from the live settings.
+              defaultScopes: ["notes:read", "notes:write"],
+              scopesSupported: ["notes:read", "notes:write"],
+              resource: url,
+              tokenEndpointAuthMethodsSupported: ["none"],
+              authorizationServerBase: "https://api.notiker.com",
+              client: {mode: "dcr"},
+            };
             const notiker = {type: "streamable-http", url, extensions: {"com.openai": {auth}}};
             const schema = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
             require("fs").writeFileSync("zip/mcp.json", JSON.stringify({$schema: schema, mcpServers: {notiker}}, null, 2) + "\n");
