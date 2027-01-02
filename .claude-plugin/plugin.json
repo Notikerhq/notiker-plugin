@@ -1,8 +1,8 @@
 {
   "name": "notiker",
   "displayName": "Notiker",
-  "version": "1.0.2",
-  "description": "Read, search, write and comment on your Notiker notes, and keep HTML pages there, from Claude.",
+  "version": "1.1.0",
+  "description": "Find and edit Notiker notes, follow links, manage discussions, and create or update interactive HTML pages.",
   "author": { "name": "Notiker", "url": "https://notiker.com" },
   "homepage": "https://notiker.com/developers",
   "privacyPolicyUrl": "https://notiker.com/privacy",
