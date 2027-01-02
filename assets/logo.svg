@@ -2,11 +2,12 @@
   <title id="title">Notiker</title>
   <defs>
     <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#098591"/>
+      <stop offset="0" stop-color="#0A8C98"/>
       <stop offset="1" stop-color="#087883"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" rx="240" fill="url(#teal)"/>
-  <path d="M320 696V336L704 696V336" fill="none" stroke="#FFFFFF" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="794" cy="230" r="48" fill="#F2B84B"/>
+  <rect width="1024" height="1024" rx="300" fill="url(#teal)"/>
+  <path d="M249 424C287 352 355 344 355 424V676" fill="none" stroke="#FFFFFF" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M355 520C355 416 419 348 509 348C601 348 647 416 647 520V582C647 672 703 694 751 648" fill="none" stroke="#FFFFFF" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="767" cy="632" r="64" fill="#F2B84B"/>
 </svg>
