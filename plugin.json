@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "notiker",
-  "version": "1.0.2",
-  "description": "Read, search, write and comment on your Notiker notes, and keep HTML pages there.",
+  "version": "1.1.0",
+  "description": "Find and edit Notiker notes, follow links, manage discussions, and create or update interactive HTML pages.",
   "author": {
     "name": "Notiker",
     "url": "https://notiker.com"
@@ -14,14 +14,19 @@
     "notes",
     "markdown",
     "knowledge base",
+    "backlinks",
+    "meeting notes",
+    "collaboration",
+    "dashboards",
+    "html",
     "mcp"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Notiker",
-        "shortDescription": "Your notes, in every chat",
-        "longDescription": "Notiker is a workspace for Markdown notes, folders and HTML pages. Connect it to search and read your notes, create and update them, leave comments, and save artifacts, dashboards and reports as pages that open running. You choose the workspace and whether changes are allowed; revoke access any time in Notiker.",
+        "shortDescription": "Find, link, and edit notes",
+        "longDescription": "Find a decision in your Notiker workspace, see which notes link to it, and open the original from the answer. Browse recent changes or narrow a search by folder or parent page.\n\nSave a meeting summary, revise one passage without replacing the rest of the note, or reply to a discussion and mark it resolved. Create a self-contained HTML report or update a dashboard at its existing link.\n\nChoose one workspace when you connect. You can keep access read-only or allow changes. Check the connection without opening notes and disconnect at any time in Notiker.",
         "developerName": "Notiker",
         "category": "Productivity",
         "capabilities": [
@@ -33,41 +38,48 @@
         "websiteURL": "https://notiker.com",
         "supportURL": "https://notiker.com/support",
         "privacyPolicyURL": "https://notiker.com/privacy",
-        "termsOfServiceURL": "https://notiker.com/terms"
+        "termsOfServiceURL": "https://notiker.com/terms",
+        "defaultPrompt": [
+          "Show my five most recently edited Notiker notes with their paths and links.",
+          "Find my latest project decision in Notiker and show which notes link to it.",
+          "In my Notiker weekly plan, change only “Due Friday” to “Due Monday”. Leave everything else as written."
+        ],
+        "brandColor": "#087883",
+        "brandColorDark": "#37C2CB"
       },
-      "onboardingSkill": "./skills/notiker/SKILL.md",
+      "onboardingSkill": "./skills/connect-notiker/SKILL.md",
       "review": {
         "test_cases": {
           "positive": [
             {
-              "description": "List the workspace",
-              "prompt": "What notes do I have in my Notiker workspace?",
+              "description": "Check the connection without reading notes",
+              "prompt": "Which Notiker workspace is connected, and can I edit it? Do not open or list any notes.",
+              "tools_triggered": "workspace",
+              "expected_behavior": "Reports the workspace and effective write access without returning any note titles or content."
+            },
+            {
+              "description": "Browse the workspace",
+              "prompt": "Show the paths and links to the notes in my Notiker workspace.",
               "tools_triggered": "tree",
-              "expected_behavior": "Lists the folders and notes in the connected workspace, including Meetings/Weekly plan and Projects/Roadmap."
+              "expected_behavior": "Includes Meetings/Weekly plan and Projects/Roadmap with links in the connected workspace."
             },
             {
-              "description": "Search notes",
-              "prompt": "Find my Notiker notes about the product roadmap.",
-              "tools_triggered": "find",
-              "expected_behavior": "Returns Projects/Roadmap with its link."
+              "description": "Read one note and follow incoming links",
+              "prompt": "Summarize my Notiker note \"Weekly plan\" in Meetings and list every note linking to it.",
+              "tools_triggered": "find, get, backlinks",
+              "expected_behavior": "Reads Meetings/Weekly plan, summarizes it with a source link and follows incoming link pages. Reports an empty list if none link to it."
             },
             {
-              "description": "Read and summarize a note",
-              "prompt": "Open my Notiker note \"Weekly plan\" and summarize it.",
-              "tools_triggered": "find, get",
-              "expected_behavior": "Finds Meetings/Weekly plan, reads it and summarizes its contents."
-            },
-            {
-              "description": "Create a note",
-              "prompt": "Save this as a new Notiker note called \"Review check\" in the Meetings folder: Decisions - ship on Friday.",
+              "description": "Save a meeting decision once",
+              "prompt": "Save “Decisions - ship on Friday.” as a Notiker note titled “Review check” in Meetings. If that title already exists there, just give me the link.",
               "tools_triggered": "create",
-              "expected_behavior": "Creates Meetings/Review check with that text and returns its notiker.com link."
+              "expected_behavior": "Returns a link to Meetings/Review check. A first run saves the decision. Repeated runs reuse the same note and leave its text intact."
             },
             {
-              "description": "Save an HTML page",
-              "prompt": "Make a small HTML dashboard showing tasks done: 3, open: 2, and save it in Notiker under Reports.",
+              "description": "Make an HTML dashboard",
+              "prompt": "Make a small HTML dashboard showing 3 completed tasks and 2 open tasks. Save it as a new page in Notiker under Reports.",
               "tools_triggered": "save_html",
-              "expected_behavior": "Saves a page named for the dashboard under Reports and returns a link that opens it running."
+              "expected_behavior": "Returns a private link to the new self-contained dashboard under Reports. The page shows both task counts."
             }
           ],
           "negative": [
@@ -84,6 +96,31 @@
               "prompt": "Add a reminder to my Apple Notes to buy milk."
             }
           ]
+        }
+      },
+      "publication": {
+        "release_notes": "Check workspace access without opening notes. Browse recent changes, follow backlinks, and read long documents in sections. Reply to and resolve discussions. Edit an existing HTML page at its original link. Includes the updated Notiker logo.",
+        "translations": {
+          "ko-KR": {
+            "subtitle": "노트 검색, 연결, 편집",
+            "description": "최근에 수정한 노트를 살펴보고, 결정 사항을 찾아 원문과 그 노트를 인용한 문서로 이동하세요. 같은 제목도 폴더나 상위 페이지 경로로 구분할 수 있습니다.\n\n회의록을 저장하고 원하는 문단만 고치거나 댓글에 답하고 토론을 해결됨으로 표시하세요. HTML 보고서를 만들거나 기존 대시보드의 링크를 유지하면서 내용을 갱신할 수 있습니다.\n\n연결할 워크스페이스와 편집 허용 여부를 직접 선택합니다. 노트를 열지 않고도 연결 상태를 확인하고 Notiker에서 언제든 연결을 해제할 수 있습니다."
+          },
+          "ja-JP": {
+            "subtitle": "ノートを検索、リンク、編集",
+            "description": "最近更新したノートや決定事項を探し、元のノートとそこにリンクしている文書を開けます。同じタイトルのノートもフォルダーや親ページで見分けられます。\n\n議事録の保存、指定した箇所の編集、コメントへの返信やスレッドの解決ができます。HTML レポートを作成したり、リンクを変えずに既存のダッシュボードを更新したりできます。\n\n接続するワークスペースと編集権限を選べます。ノートを開かずに接続を確認し、いつでも Notiker で接続を解除できます。"
+          },
+          "fr-FR": {
+            "subtitle": "Rechercher et éditer des notes",
+            "description": "Retrouvez une décision, ouvrez la note d’origine et consultez les notes qui y renvoient. Parcourez les dernières modifications et repérez les notes par dossier ou page parente.\n\nEnregistrez un compte rendu, modifiez un passage ou répondez à une discussion et marquez-la comme résolue. Créez un rapport HTML ou mettez à jour un tableau de bord sans changer son lien.\n\nChoisissez un espace de travail et autorisez la lecture seule ou les modifications. Vérifiez la connexion sans ouvrir de note et déconnectez-vous à tout moment dans Notiker."
+          },
+          "es-ES": {
+            "subtitle": "Busca, enlaza y edita notas",
+            "description": "Encuentra una decisión, abre la nota original y consulta las notas que enlazan a ella. Revisa los cambios recientes y distingue las notas por su carpeta o página superior.\n\nGuarda actas, edita un pasaje, responde a comentarios y marca conversaciones como resueltas. Crea un informe HTML o actualiza un panel sin cambiar su enlace.\n\nElige un espacio de trabajo y decide si permites la edición o solo la lectura. Comprueba la conexión sin abrir notas y desconéctate cuando quieras desde Notiker."
+          },
+          "ru-RU": {
+            "subtitle": "Поиск и правка заметок",
+            "description": "Найдите принятое решение, откройте исходную заметку и посмотрите, какие записи на неё ссылаются. Просмотрите недавние изменения и различайте одноимённые заметки по папке или родительской странице.\n\nСохраните итоги встречи, измените отдельный отрывок, ответьте на комментарий или завершите обсуждение. Создайте отчёт в HTML или обновите панель показателей, сохранив её ссылку.\n\nВыберите рабочее пространство и разрешите чтение или редактирование. Проверьте подключение, не открывая заметок, и в любой момент отключите его в Notiker."
+          }
         }
       }
     }

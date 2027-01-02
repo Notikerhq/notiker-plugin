@@ -43,11 +43,48 @@ jobs:
             assert.ok(existsSync(file), `missing ${file}`);
           assert.match(ext.onboardingSkill, /SKILL\.md$/, 'onboardingSkill must name a SKILL.md');
 
-          const tools = new Set(['tree', 'find', 'get', 'create', 'update', 'comment', 'save_html']); // server/src MCP tools
+          const ui = ext.interface;
+          const checkText = (value, max, single = false) => {
+            assert.equal(typeof value, 'string');
+            assert.ok(value.trim() === value && value.length > 0 && value.length <= max, value);
+            assert.doesNotMatch(value, single ? /[\u0000-\u001f]/ : /[\u0000-\u0009\u000b-\u001f]/);
+          };
+          checkText(ui.shortDescription, 30, true);
+          checkText(ui.longDescription, 4000);
+          assert.equal(new Set(ui.defaultPrompt).size, 3);
+          assert.equal(ui.defaultPrompt.length, 3);
+          for (const prompt of ui.defaultPrompt) {
+            checkText(prompt, 128, true);
+            assert.ok(!prompt.includes('@'));
+          }
+          const luminance = hex => {
+            assert.match(hex, /^#[\da-f]{6}$/i);
+            return hex.slice(1).match(/../g).reduce((sum, pair, i) => {
+              const s = parseInt(pair, 16) / 255;
+              const linear = s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              return sum + linear * [0.2126, 0.7152, 0.0722][i];
+            }, 0);
+          };
+          assert.ok(1.05 / (luminance(ui.brandColor) + 0.05) >= 2);
+          assert.ok((luminance(ui.brandColorDark) + 0.05) / (luminance('#212121') + 0.05) >= 2);
+          for (const locale of ['ko-KR', 'ja-JP', 'fr-FR', 'es-ES', 'ru-RU']) {
+            const copy = ext.publication.translations[locale];
+            checkText(copy.subtitle, 30, true);
+            checkText(copy.description, 4000);
+          }
+          assert.deepEqual(Object.keys(ext.review), ['test_cases'], 'keep reviewer access in the portal');
+          assert.equal(json('.mcp.json').mcpServers.notiker.url, 'https://api.notiker.com/mcp');
+          assert.equal(ext.onboardingSkill, './skills/connect-notiker/SKILL.md');
+          const skills = [ext.onboardingSkill, './skills/notiker/SKILL.md', './skills/notiker/references/pages.md']
+            .map(path => readFileSync(path, 'utf8')).join('\n');
+          const tools = new Set(['tree', 'find', 'related', 'get', 'workspace', 'backlinks', 'create', 'update', 'comment', 'save_html', 'set_comment_status', 'get_html', 'update_html']);
+          for (const name of tools) assert.ok(skills.includes('`' + name + '`'), 'missing skill guidance for ' + name);
           const {positive, negative} = ext.review.test_cases;
-          assert.ok(positive.length >= 5 && negative.length >= 3, 'OpenAI review needs 5 positive and 3 negative test cases');
+          assert.equal(positive.length, 5);
+          assert.equal(negative.length, 3);
+          for (const c of [...positive, ...negative]) assert.ok(c.description.trim() && c.prompt.trim());
           for (const c of positive) {
-            assert.ok(c.prompt && c.expected_behavior, `incomplete test case: ${c.description}`);
+            assert.ok(c.expected_behavior.trim());
             for (const t of c.tools_triggered.split(/,\s*/)) assert.ok(tools.has(t), `unknown tool ${t} in "${c.description}"`);
           }
           console.log(`ok: notiker ${openai.version}`);
