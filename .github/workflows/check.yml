@@ -80,6 +80,10 @@ jobs:
           const tools = new Set(['tree', 'find', 'related', 'get', 'workspace', 'backlinks', 'create', 'update', 'comment', 'save_html', 'set_comment_status', 'get_html', 'update_html']);
           for (const name of tools) assert.ok(skills.includes('`' + name + '`'), 'missing skill guidance for ' + name);
           const {positive, negative} = ext.review.test_cases;
+          for (const name of ['create', 'save_html']) {
+            const example = positive.find(c => c.tools_triggered.endsWith(', ' + name));
+            assert.ok(example?.tools_triggered.startsWith('tree, '), 'show how to find the destination for ' + name);
+          }
           assert.equal(positive.length, 5);
           assert.equal(negative.length, 3);
           for (const c of [...positive, ...negative]) assert.ok(c.description.trim() && c.prompt.trim());

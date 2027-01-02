@@ -72,13 +72,13 @@
             {
               "description": "Save a meeting decision once",
               "prompt": "Save “Decisions - ship on Friday.” as a Notiker note titled “Review check” in Meetings. If that title already exists there, just give me the link.",
-              "tools_triggered": "create",
+              "tools_triggered": "tree, create",
               "expected_behavior": "Returns a link to Meetings/Review check. A first run saves the decision. Repeated runs reuse the same note and leave its text intact."
             },
             {
               "description": "Make an HTML dashboard",
-              "prompt": "Make a small HTML dashboard showing 3 completed tasks and 2 open tasks. Save it as a new page in Notiker under Reports.",
-              "tools_triggered": "save_html",
+              "prompt": "Make a small HTML dashboard showing 3 completed tasks and 2 open tasks. Save it as a new page in Notiker under Reports. Create Reports if it is missing.",
+              "tools_triggered": "tree, save_html",
               "expected_behavior": "Returns a private link to the new self-contained dashboard under Reports. The page shows both task counts."
             }
           ],

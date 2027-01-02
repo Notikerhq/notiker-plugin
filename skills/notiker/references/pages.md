@@ -4,7 +4,7 @@ A page is a note containing a single managed HTML link. The reader runs the HTML
 
 ## Make a new report
 
-Give `save_html` a short `title`, the `html` and an optional destination `path`. Keep the source within 1 MiB of UTF-8. For a report that follows the user's light or dark theme, start a fragment with `<!-- notiker-kit 1 -->` and use headings, lists, `<table data-sort>` with a header row, `<progress>` and the controls below. Notiker supplies the typography and colors. Include a text equivalent for a chart.
+Give `save_html` a short `title`, the `html` and an optional destination `path`. For a named destination, use the full path from `tree`, including any parent above it. Keep the source within 1 MiB of UTF-8. For a report that follows the user's light or dark theme, start a fragment with `<!-- notiker-kit 1 -->` and use headings, lists, `<table data-sort>` with a header row, `<progress>` and the controls below. Notiker supplies the typography and colors. Include a text equivalent for a chart.
 
 ```html
 <!-- notiker-kit 1 -->
